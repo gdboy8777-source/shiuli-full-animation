@@ -306,8 +306,12 @@ export const Haze: React.FC<{ x0?: number; w?: number; y: number; h: number; k?:
 
 // ═════════════ ছায়া ═════════════
 /** খাড়া বস্তুর মাটিতে পড়া ছায়া: ভিত (x±w/2, y) থেকে উচ্চতা h পর্যন্ত, সূর্যের উল্টো দিকে হেলে */
+/** true হলে গাছের গোল ছায়া পুরোটা মাটিতে পড়ে (বেড়া/দেয়ালের ওপর উঠে যায় না); ডিফল্ট = আগের মতোই */
+export const GroundShade = createContext(false);
+
 export const CastShadow: React.FC<{ x: number; y: number; w: number; h: number; soft?: number; roundTop?: boolean }> = ({ x, y, w, h, soft = 1, roundTop }) => {
   const L = useLight();
+  const onGround = useContext(GroundShade);
   const dx = L.dir * L.len * h;
   const a = L.shadowA * soft;
   if (a < 0.02) return <ellipse cx={x} cy={y} rx={w * 0.62} ry={8} fill={L.amb} opacity={0.22 * soft} />;
@@ -315,7 +319,7 @@ export const CastShadow: React.FC<{ x: number; y: number; w: number; h: number; 
   const col = mix("#1c2340", L.amb, 0.5);
   return roundTop ? (
     <g opacity={a}>
-      <ellipse cx={x + dx * 0.55} cy={y - dy * 0.3} rx={w / 2 + Math.abs(dx) * 0.45} ry={Math.max(10, dy * 0.7 + w * 0.08)} fill={col} />
+      <ellipse cx={x + dx * 0.55} cy={onGround ? y + (dy * 0.45 + w * 0.05) * 0.86 : y - dy * 0.3} rx={w / 2 + Math.abs(dx) * 0.45} ry={onGround ? dy * 0.45 + w * 0.05 : Math.max(10, dy * 0.7 + w * 0.08)} fill={col} />
     </g>
   ) : (
     <path d={`M ${x - w / 2},${y} L ${x + w / 2},${y} L ${x + w / 2 + dx},${y - dy} L ${x - w / 2 + dx},${y - dy} Z`} fill={col} opacity={a} />

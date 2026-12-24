@@ -478,6 +478,17 @@ export const PropArt: React.FC<{ kind: PropKind; lit?: boolean; f: number; floor
           </g>
         </g>
       );
+    case "glass":
+      return (
+        <g transform="translate(0,-34)" strokeLinejoin="round">
+          <path d="M -17,0 L 17,0 L 13,46 Q 0,50 -13,46 Z" fill="#c3ced4" stroke={INK} strokeWidth={3.6} />
+          <path d="M 4,2 L 15,2 L 11.6,45 Q 8,47 3,47 Z" fill="#8d9ba3" />
+          <path d="M -13,4 L -9,4 L -6.5,43 L -10,43 Z" fill="#f4fafb" />
+          <path d="M -15,14 H 15 M -14,19 H 14" stroke="#7d8b93" strokeWidth={1.8} />
+          <ellipse cx={0} cy={0} rx={17} ry={5.4} fill="#4d5960" stroke={INK} strokeWidth={3.2} />
+          <path d="M -12,1.6 Q 0,5.4 12,1.6" stroke="#aebbc2" strokeWidth={2} fill="none" />
+        </g>
+      );
     case "money":
       return (
         <g transform="translate(0,-14) rotate(-12)">

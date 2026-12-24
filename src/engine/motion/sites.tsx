@@ -30,6 +30,7 @@ export const CLIP_SITE: Record<string, { kind: SiteKind; idx: number; why: strin
   water_plant: { kind: "plant", idx: 0, why: "জল দিতে গাছ/তুলসীমঞ্চ চাই" },
   plant_rice: { kind: "crop", idx: 0, why: "ধান রোপণ কাদাজলের খেতে" },
   harvest_sickle: { kind: "crop", idx: 0, why: "কাস্তে দিয়ে কাটতে দাঁড়ানো ধানগাছ চাই" },
+  hang_laundry_side: { kind: "line", idx: 0, why: "কাপড় শুকাতে দড়ি/তার চাই" },
   hang_laundry: { kind: "line", idx: 0, why: "কাপড় শুকাতে দড়ি/তার চাই" },
 };
 export const isSiteClip = (k: string) => !!CLIP_SITE[k];
@@ -249,7 +250,7 @@ export function siteItems(actors: ActorFrame[], f: number, tl: Timeline | undefi
     else {
       const A = actFor(site.kind)(0);
       const o = extraNodes(site, f, A, sc, k);
-      if (o.back) wrap("b", site.y - 0.8, o.back);
+      if (o.back) wrap("b", site.y - (site.kind === "line" ? 40 : 0.8), o.back); // দড়ি সব সময় মানুষের পেছনে (ক্লিপের ওঠানামায় আর মুখ ঢাকে না)
       if (o.world) out.push({ key: `site-${site.kind}-w`, y: site.y - 0.4, node: o.world });
       if (o.front) wrap("f", site.y + 0.7, o.front);
     }

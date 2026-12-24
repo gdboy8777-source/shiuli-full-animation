@@ -589,7 +589,7 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}, 
     return walkTo(who, { x: at.x + dir * need, y: s.pos.y }, t, null);
   };
 
-  const planGestures = (who: string, text: string, start: number, end: number, emo?: Emotion, manual?: GestureName, pointAt?: string) => {
+  const planGestures = (who: string, text: string, start: number, end: number, emo?: Emotion, manual?: GestureName, pointAt?: string, gh?: Hand) => {
     const occ = occupied(who);
     const free: Hand[] = (["R", "L"] as Hand[]).filter((h) => !occ.has(h));
     if (!free.length) return;
@@ -611,7 +611,7 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}, 
       gHist[who].push(g);
       const both = g === "shrug" || g === "clap" || g === "fold";
       const handPref = p.dominant;
-      const hand: Hand | "both" = both ? "both" : free.includes(handPref) && (free.length === 1 || frand(who + start, i) < 0.72) ? handPref : free[0];
+      const hand: Hand | "both" = both ? "both" : gh && free.includes(gh) ? gh : free.includes(handPref) && (free.length === 1 || frand(who + start, i) < 0.72) ? handPref : free[0];
       by[who].gests.push({ who, f0: a + 2, f1: b - 4, g, hand, pointAt: g === "point" ? pointAt : undefined, ph: frand(who, i + start) * 6, size: p.gestureSize });
     });
   };
@@ -671,7 +671,7 @@ export function compile(storyKey: string, seed: number, opts: CompileOpts = {}, 
           // শুধু ক্ষণস্থায়ী প্রতিক্রিয়া (হাসি, চমক, চোখ-টেপা) ফুরিয়ে যায়।
           addEmo(a.who, end + (SUSTAINED.has(a.emo) ? 150 : 22), "neutral");
         }
-        planGestures(a.who, text, start, end, a.emo, a.g, a.pointAt);
+        planGestures(a.who, text, start, end, a.emo, a.g, a.pointAt, a.gh);
         minds.push({ who: a.who, f0: start, f1: end, goal: "কথা বলছে", attention: to[0] ?? null, role: "speaker" });
         const listeners = to.filter((n) => isActor(n) && st[n]?.visible);
         const sentences = text.match(SENT) ?? [text];

@@ -159,6 +159,7 @@ export const PROP_INFO: Record<PropKind, PropInfo> = {
   plate: { mode: "one", pref: "L", role: "off", out: 26, down: 76, label: "পিঠার থালা" },
   notebook: { mode: "one", pref: "L", role: "off", out: -6, down: 80, label: "খাতা" },
   pen: { mode: "one", pref: "R", role: "dom", out: 30, down: 84, label: "কলম" },
+  glass: { mode: "one", pref: "L", role: "off", out: 24, down: 74, label: "গ্লাস" },
   tray: { mode: "both", pref: "L", out: 0, down: 86, half: 66, label: "ট্রে" },
   newspaper: { mode: "both", pref: "L", out: 0, down: 66, half: 58, label: "খবরের কাগজ" },
   bowl: { mode: "lap", pref: "L", out: 0, down: 112, half: 58, label: "মটরশুঁটির বাটি" },

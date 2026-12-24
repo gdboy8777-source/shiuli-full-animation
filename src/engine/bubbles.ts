@@ -42,6 +42,8 @@ export const setMeasurer = (m: Measurer) => {
   measurer = m;
   cache.clear();
 };
+/** ফন্ট লোড হওয়ার আগে মাপা প্রস্থ ভুল হতে পারে — ফন্ট এলে আবার মাপো */
+export const resetMeasure = () => cache.clear();
 export const measure = (text: string, px: number, weight: number) => {
   const k = `${px}|${weight}|${text}`;
   let v = cache.get(k);

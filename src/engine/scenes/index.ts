@@ -10,6 +10,7 @@ import { lane } from "./lane";
 import { bedroom, kitchenFlat, dining } from "./rooms";
 import { playground } from "./playground";
 import { patiMeal, bathYard } from "./meals";
+import { villageKitchen } from "./ranna";
 import { withPanorama } from "./panorama";
 import { aerialPaddy, aerialMustard, aerialRiver, paddyEye, skyPeace } from "./aerial";
 
@@ -33,6 +34,7 @@ const BASE_SCENES: Record<SceneId, SceneDef> = {
   "aerial-river": aerialRiver,
   "paddy-eye": paddyEye,
   "sky-peace": skyPeace,
+  "village-kitchen": villageKitchen,
 };
 
 /** v15: বহিরঙ্গন দৃশ্যগুলো প্যানোরামিক (বিস্তৃত) — ভেতরের/আকাশের দৃশ্য অপরিবর্তিত */

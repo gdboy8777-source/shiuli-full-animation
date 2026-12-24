@@ -63,6 +63,8 @@ export type EpisodeProps = {
   yearCards?: boolean;
   /** শুধু "আগে" তুলনার জন্য: true হলে পুরোনো ভুল আচরণ (বাবল থাকতেও নিচে সাবটাইটেল) – প্রোডাকশনে কখনো true নয় */
   legacySubsOverBubbles?: boolean;
+  /** false = শুরু/শেষে কালো ফেড নেই (একাধিক শট পরপর কাট করার জন্য) */
+  fade?: boolean;
 };
 
 // ───────── সাবটাইটেল: ৩৪ অক্ষর/লাইন, সর্বোচ্চ ২ লাইন, সুষম ভাঙা, বাক্য-ভিত্তিক সময় ─────────
@@ -334,7 +336,7 @@ const SubtitleWrap: React.FC<{ tl: Timeline; f: number; evs: Sub1[]; hide?: Set<
 };
 
 /** one rendered frame – a pure function of (timeline, frame), so renderer, QA and still-frame inspection all agree */
-export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug, env: envIn, upgrade = true, rain = 0, thunder = false, subs = true, mascot = true, yearCards = true, legacySubsOverBubbles = false, cinema = true, shotTag = false, format = "landscape" }) => {
+export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug, env: envIn, upgrade = true, rain = 0, thunder = false, subs = true, mascot = true, yearCards = true, legacySubsOverBubbles = false, cinema = true, shotTag = false, format = "landscape", fade: fadeOn = true }) => {
   const scene = tl.scene;
   ENGINE.upgrade = upgrade;
   const modern = !!scene.Glow;
@@ -383,7 +385,7 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
   };
 
   const boilId = `boil-${Math.floor(f / 3) % 3}`;
-  const fade = interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" }) * interpolate(f, [tl.duration - 16, tl.duration - 1], [1, 0], { extrapolateLeft: "clamp" });
+  const fade = !fadeOn ? 1 : interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" }) * interpolate(f, [tl.duration - 16, tl.duration - 1], [1, 0], { extrapolateLeft: "clamp" });
 
   // props resting on tables / the floor, sorted into the depth list (a cup on a counter stays in front of the counter)
   const surfaceItems = fd.props.map((p) => {

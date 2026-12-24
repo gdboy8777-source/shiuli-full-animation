@@ -52,7 +52,8 @@ export type PropKind =
   | "bag"
   | "bat"
   | "notebook"
-  | "pen";
+  | "pen"
+  | "glass"; // শিউলির গল্প: খালি স্টিলের গ্লাস
 
 export type GestureName =
   | "rest"
@@ -160,7 +161,8 @@ export interface FaceShape {
 export type SceneId =
   | "tea-stall" | "courtyard" | "ghat" | "bazaar" | "flat" | "rainy-home" | "street" | "lane"
   | "bedroom" | "kitchen-flat" | "dining"
-  | "playground" | "pati-meal" | "bath-yard" | "aerial-paddy" | "aerial-mustard" | "aerial-river" | "paddy-eye" | "sky-peace";
+  | "playground" | "pati-meal" | "bath-yard" | "aerial-paddy" | "aerial-mustard" | "aerial-river" | "paddy-eye" | "sky-peace"
+  | "village-kitchen"; // শিউলির গল্প: গ্রামের রান্নাঘরের ভেতর
 
 /** বসার ধরন – প্রতিটির আলাদা ভঙ্গি (v6) */
 export type SitPose = "chair" | "stool" | "mora" | "pidi" | "bench" | "sofa" | "cross" | "squat" | "bed-cross";
@@ -272,6 +274,7 @@ export type Action =
       mix?: number; // weight of emo2 (0..1)
       g?: GestureName;
       pointAt?: string;
+      gh?: "L" | "R"; // কোন হাতে ভঙ্গি (লক্ষ্য যেদিকে, সেদিকের হাত — শরীরের ওপর দিয়ে আড়াআড়ি নয়)
       gap?: number;
     }
   | { t: "emote"; who: string; emo: Emotion }
@@ -311,6 +314,8 @@ export interface RoleSlot {
   spot: string;
   props?: PropKind[];
   hidden?: boolean; // not on screen at the start (will "enter")
+  /** স্থির চেহারা: লম্বা গল্পে প্রতি দৃশ্যে একই মুখ-চুল-পোশাক-নাম (সিড বদলালেও বদলায় না) */
+  look?: Partial<CharSpec>;
 }
 
 export interface Story {

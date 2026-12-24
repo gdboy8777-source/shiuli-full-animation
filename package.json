@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@remotion/cli": "^4.0.551",
     "@remotion/google-fonts": "^4.0.551",
     "@remotion/noise": "^4.0.551",
     "@remotion/player": "^4.0.551",

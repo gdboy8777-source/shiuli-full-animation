@@ -560,10 +560,12 @@ export function castStory(story: Story, seed: number): CastMember[] {
     let arch = r.pick(slot.pool);
     // বৈচিত্র্য: একই ভূমিকায় প্রায়ই ভিন্ন ধরনের মানুষ (মোটা, পাকা-চুল, আধুনিক, দৃষ্টিহীন…)
     const alt = ALT[arch];
-    if (alt && r.chance(0.5)) arch = r.pick(alt);
+    if (alt && !slot.look && r.chance(0.5)) arch = r.pick(alt); // স্থির চেহারায় ALT নয় (CONTINUITY)
     for (let i = 0; i < 6 && usedArch.has(arch) && slot.pool.length > 1; i++) arch = r.pick(slot.pool);
     usedArch.add(arch);
-    const spec = makeCharacter(arch, seed + hashStr(slot.id), slot.id, used);
+    const spec0 = makeCharacter(arch, slot.look ? hashStr("fixed" + slot.id) : seed + hashStr(slot.id), slot.id, used);
+    const top = slot.look?.top ?? spec0.top;
+    const spec: CharSpec = slot.look ? { ...spec0, topLight: shade(top, 38), color: bubbleInk(slot.look.bottom ?? top, spec0.color), ...slot.look } : spec0;
     return { id: slot.id, spec, spot: slot.spot, props: slot.props ?? [], hidden: !!slot.hidden, profile: makeProfile(spec) };
   });
 }
