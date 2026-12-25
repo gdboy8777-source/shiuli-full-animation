@@ -1,69 +1,62 @@
 name: Render Shiuli Full Video
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+permissions:
+  contents: read
+env:
+  REMOTION_PKGS: "@remotion/cli@4.0.551 @remotion/bundler@4.0.551 @remotion/renderer@4.0.551 remotion@4.0.551"
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm i --no-save esbuild $REMOTION_PKGS --no-audit --no-fund
+      - name: Static QA gate (framing, speakers, cow counts, Mitu age, cue coverage)
+        run: |
+          scripts/film/run.sh check | tee check.txt
+          grep -q "problems=0$" check.txt
+      - id: p
+        run: |
+          echo "shards=$(scripts/film/run.sh plan)" >> "$GITHUB_OUTPUT"
   render:
+    needs: plan
+    name: shard ${{ matrix.shard.id }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { seg: "00", frames: "0-125" }
-          - { seg: "01", frames: "126-2225" }
-          - { seg: "02", frames: "2226-3124" }
-          - { seg: "03", frames: "3125-4094" }
-          - { seg: "04a", frames: "4095-4718" }
-          - { seg: "04b", frames: "4719-5598" }
-          - { seg: "05", frames: "5599-6416" }
-          - { seg: "06", frames: "6417-8384" }
-          - { seg: "07", frames: "8385-10015" }
-          - { seg: "08a", frames: "10016-10831" }
-          - { seg: "08b", frames: "10832-11652" }
-          - { seg: "09", frames: "11653-13674" }
-          - { seg: "10", frames: "13675-14513" }
-          - { seg: "11", frames: "14514-16292" }
-          - { seg: "12", frames: "16293-16825" }
-          - { seg: "13a", frames: "16826-17220" }
-          - { seg: "13b", frames: "17221-17681" }
-          - { seg: "14", frames: "17682-18652" }
-          - { seg: "15", frames: "18653-19393" }
-          - { seg: "16", frames: "19394-20364" }
-          - { seg: "17", frames: "20365-21715" }
-          - { seg: "18", frames: "21716-22650" }
-          - { seg: "19", frames: "22651-24183" }
-          - { seg: "20", frames: "24184-25486" }
-          - { seg: "21", frames: "25487-26908" }
-          - { seg: "22a", frames: "26909-27540" }
-          - { seg: "22b", frames: "27541-28896" }
-          - { seg: "22c", frames: "28897-29924" }
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+        with: { node-version: 20, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: npm i @remotion/cli@4.0.551 @remotion/bundler@4.0.551 @remotion/renderer@4.0.551 --no-audit --no-fund
+      - run: npm i --no-save $REMOTION_PKGS --no-audit --no-fund
       - run: npx remotion browser ensure
-      - run: npx remotion render ShiuliFull out/seg-${{ matrix.seg }}.mp4 --frames=${{ matrix.frames }} --concurrency=2 --props='{"noAudio":true}'
+      - run: npx remotion render src/remotion/film-entry.tsx ShiuliFilm out/shard-${{ matrix.shard.id }}.mp4 --frames=${{ matrix.shard.from }}-${{ matrix.shard.to }} --muted --concurrency=4 --props='{"noAudio":true}'
       - uses: actions/upload-artifact@v4
         with:
-          name: seg-${{ matrix.seg }}
-          path: out/seg-${{ matrix.seg }}.mp4
-          retention-days: 7
+          name: shard-${{ matrix.shard.id }}
+          path: out/shard-${{ matrix.shard.id }}.mp4
+          if-no-files-found: error
   assemble:
-    needs: render
+    needs: [plan, render]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with:
-          path: segs
-      - run: bash scripts/assemble.sh
+        with: { pattern: shard-*, path: shards, merge-multiple: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Concat in order, mux the single master audio once, verify
+        env:
+          SHARDS: ${{ needs.plan.outputs.shards }}
+        run: scripts/film/assemble.sh shards
       - uses: actions/upload-artifact@v4
-        with:
-          name: Shiuli-Full-Video
-          path: Shiuli_Full_Video.mp4
-          retention-days: 90
+        with: { name: qa-frames, path: out/qa, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: Shiuli_Full_Video, path: out/Shiuli_Full_Video.mp4, compression-level: 0, if-no-files-found: error }
